@@ -5,6 +5,7 @@ Requirements:
 - Uses IMAP
 - Moves to bin
 - Does NOT delete permanently
+- Deletion in batches
   ## Requirements:
   - Java 8+
   - jakarta.mail-2.0.1.jar
@@ -13,5 +14,3 @@ Requirements:
  ## Running:
  - compile - javac -cp "lib/*" src/GmailCleaner.java
  - run - java -cp "lib/*;src" GmailCleaner
-
-## Aiming to improve by increasing the speed, will update if done so.
