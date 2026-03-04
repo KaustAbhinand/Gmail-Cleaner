@@ -36,6 +36,12 @@ public class GmailCleaner {
 
             SearchTerm olderThan = new ReceivedDateTerm(ComparisonTerm.LT, cutoffDate);
             Message[] messages = inbox.search(olderThan);
+            
+            // Prefecth message data in bulk to speed up processing
+            FetchProfile fp = new FetchProfile();
+            fp.add(FetchProfile.Item.FLAGS);
+            fp.add(FetchProfile.Item.ENVELOPE);
+            inbox.fetch(messages, fp);
 
             System.out.println("Found " + messages.length + " emails.");
 
@@ -44,15 +50,18 @@ public class GmailCleaner {
             String confirm = sc.nextLine();
 
             if (confirm.equalsIgnoreCase("y")) {
-                //int deletedCount = 0;
-                inbox.copyMessages(messages, trash);
+                int batchSize = 30;
+                int deleted = 0;
 
-                /*for (Message message : messages) {
-                    message.setFlag(Flags.Flag.DELETED, true);
-                    deletedCount++;
-}*/
 
-                //System.out.println("Actually marked for deletion: " + deletedCount);
+                for (int i = 0; i < messages.length; i += batchSize) {
+                    int end = Math.min(i + batchSize, messages.length);
+                    Message[] batch = Arrays.copyOfRange(messages, i, end);
+                    inbox.copyMessages(batch, trash);
+                    deleted += batch.length;
+                    System.out.println("Processed " + deleted + "/" + messages.length + " emails...");
+       }
+                
                 inbox.close(false);  // expunge
                 System.out.println("Emails deleted successfully! :D");
             }
